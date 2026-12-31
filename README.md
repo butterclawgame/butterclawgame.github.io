@@ -1,7 +1,5 @@
-# Butterclaw World Test
+# Kicked Out (old address)
 
-Kicked Out. A free daily guessing game.
+The game moved to **https://kickedoutgame.github.io**. This address sends people there and carries over their progress.
 
-**Play: https://butterclawgame.github.io**
-
-The game is built in [65n9skhhd8-collab/butterclaw](https://github.com/65n9skhhd8-collab/butterclaw). This repo copies it every hour, so make changes there, not here.
+It is built in [65n9skhhd8-collab/butterclaw](https://github.com/65n9skhhd8-collab/butterclaw). This repo copies it every hour, so make changes there, not here.

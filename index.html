@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kicked Out: a daily guessing game</title>
 <meta name="description" content="Your friend got kicked out of dinner and doesn't know what country he's in. Read his texts and find him in five guesses. Free, new every day.">
-<meta property="og:title" content="Kicked Out"><meta property="og:description" content="He got kicked out of dinner and doesn't know what country he's in. You get five guesses."><meta property="og:type" content="website"><meta property="og:url" content="https://butterclawgame.github.io/">
-<meta property="og:image" content="https://butterclawgame.github.io/brand/link.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17130f">
-<link rel="canonical" href="https://butterclawgame.github.io/">
+<meta property="og:title" content="Kicked Out"><meta property="og:description" content="He got kicked out of dinner and doesn't know what country he's in. You get five guesses."><meta property="og:type" content="website"><meta property="og:url" content="https://kickedoutgame.github.io/">
+<meta property="og:image" content="https://kickedoutgame.github.io/brand/link.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#17130f">
+<link rel="canonical" href="https://kickedoutgame.github.io/">
 <link rel="icon" href="brand/icon-180.png"><link rel="apple-touch-icon" href="brand/icon-180.png">
 <style>
 @font-face{font-family:Besley;src:url(art/besley.woff) format("woff");font-weight:400 900;font-display:swap}
@@ -50,6 +50,11 @@ button:focus-visible,input:focus-visible{outline:4px solid #1f5fa8;outline-offse
   <canvas id="cv" aria-hidden="true"></canvas><div id="card" hidden></div><p id="live" aria-live="polite"></p>
 </div>
 <script>
+/* ---------- Old addresses ---------- */
+// The game used to live at Butterclaw addresses. They send people here, with their progress and any friend's link.
+const HOME='https://kickedoutgame.github.io/';
+if(/^(butterclawgame|65n9skhhd8-collab)\.github\.io$/.test(location.hostname)){let p='';try{p=localStorage.getItem('butterclaw-world')||''}catch{}location.replace(HOME+(p?'#moved='+encodeURIComponent(p)+'|':'')+(p?location.hash.slice(1):location.hash))}
+{const m=location.hash.match(/^#moved=([^|]*)\|(.*)$/);if(m){try{const v=decodeURIComponent(m[1]);JSON.parse(v);if(!localStorage.getItem('butterclaw-world'))localStorage.setItem('butterclaw-world',v)}catch{}history.replaceState(null,'',location.pathname+(m[2]?'#'+m[2]:''))}}
 /* ---------- Settings for your own site ---------- */
 // Web address added to shared results. It's whatever address the game is opened at, so a new domain needs no change here.
 const SITE = location.protocol==='https:' ? location.origin + location.pathname.replace(/index\.html$/,'') : '';
