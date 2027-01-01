@@ -138,27 +138,25 @@ function chat(){
   if(!r.g.length){busy=true;open.forEach(o=>say('him',o[0]));types([[T.t[0][0],'new']]).then(ok=>{if(ok){busy=false;$('send').disabled=!sel}})}
   else{open.forEach(o=>say('him',o[0]));say('him',T.t[0][0]);r.g.forEach((id,i)=>{say('you',ask(id));if(id!==T.at){say('him',nope(id,r.k[i],i));if(T.t[i+1])say('him',T.t[i+1][0],i===r.g.length-1?'new':'')}})}
 }
-const left=()=>{const n=5-rec().g.length;$('status').textContent=`Day ${DAY}. ${n} ${n===1?'guess':'guesses'} left`};
+const left=()=>{const r=rec(),n=5-r.g.length;$('status').textContent=`Day ${DAY}. `+(r.end===1?'You found him':r.end?'Out of guesses':`${n} ${n===1?'guess':'guesses'} left`)};
 // He goes back in. It never lasts.
-const BACK=['ok im out again','that lasted four minutes','ok so. they kicked me out again','im back outside','new record. i didnt even sit down'];
 const ask=id=>`are you in ${nameOf(id)}?`;
 function choose(id,from){sel=id;$('send').disabled=!id||busy;if(id&&from!=='type'){$('who').value=nameOf(id).replace(/^the /,'');$('hint').hidden=true}if(id){const l=PLACE[id];if(from!=='map')VT=clampV({x:l.mid[0],y:l.mid[1],z:Math.max(V.z,fitZ()*2.6)});$('out').hidden=false}}
 async function guess(){
   if(busy||!sel)return;const r=rec(),id=sel;if(r.g.includes(id)){say('him',`you already said ${nameOf(id)}`);return}busy=true;wake();const i=r.g.length,km=gap(id,T.at);r.g.push(id);r.k.push(Math.round(km));left();if(DAY<today())r.late=1;if(!i){hit('start');if(friend)hit('start-from-friend');if(DAY===today()&&save.t[DAY-1]&&save.t[DAY-1].g.length)hit('back-next-day')}
   sel=null;$('who').value='';$('who').blur();$('send').disabled=true;$('hint').hidden=true;say('you',ask(id));
-  if(id===T.at){r.end=1;save.got[id]=1;store();hit('found-'+r.g.length);sfx(2);const ok=await types([[`wait. YES. ${nameOf(id)}`],['ok im going back in. ill be so normal'],[BACK[DAY%BACK.length]]]);if(ok){await wait(1500);end()}return}
-  sfx(1);shake=.7;if(r.g.length===5){r.end=2;store();hit('not-found');const ok=await types([[nope(id,km,i)],[`some guy just told me. im in ${nameOf(T.at)}. im going back in`],[BACK[DAY%BACK.length]]]);if(ok){await wait(1500);end()}return}
+  if(id===T.at){r.end=1;save.got[id]=1;store();hit('found-'+r.g.length);sfx(2);const ok=await types([[`wait. YES. ${nameOf(id)}`],['ok im going back in. ill be so normal'],[T.out]]);if(ok){await wait(1500);end()}return}
+  sfx(1);shake=.7;if(r.g.length===5){r.end=2;store();hit('not-found');const ok=await types([[nope(id,km,i)],[`some guy just told me. im in ${nameOf(T.at)}. im going back in`],[T.out]]);if(ok){await wait(1500);end()}return}
   store();if(km>0&&V.z>fitZ()*1.1)VT=clampV({x:V.x,y:V.y,z:fitZ()*1.6});const ok=await types([[nope(id,km,i)],[T.t[i+1][0],'new']]);if(ok){busy=false;$('send').disabled=!sel}
 }
 
 /* ---------- How it went ---------- */
-const LINE=['','First guess. That\'s ridiculous.','Two guesses. He\'s impressed.','Three guesses. He was only a little cold.','Four guesses. He\'d started walking.','Five guesses. He\'d given up on you.','He had to ask a stranger.'];
 const score=r=>(r.end===1?r.g.length:'X')+'/5';
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', then ')+(a.length>1?', then ':'')+a[a.length-1];
 function versus(r){if(!friend||friend.day!==DAY)return'';const f=friend,w=f.g.filter(x=>x!==T.at).map(nameOf),them=f.end===1?f.g.length:9,you=r.end===1?r.g.length:9;return`<p>${you<them?'You beat them.':you>them?'They beat you.':'You tied.'} ${w.length?`They guessed ${esc(list(w))}${f.end===1?' before they got it':' and never got it'}.`:'They got it first try.'}</p>`}
-function end(){
+function end(){left();
   const r=rec(),st=streak(),back=DAY<today(),old=missed();run++;busy=false;
-  $('card').innerHTML=`<div id="big"><b>${score(r)}</b><span>${esc(nameOf(T.at)[0].toUpperCase()+nameOf(T.at).slice(1))}<small>${LINE[r.end===1?r.g.length:6]}</small></span></div><div class="sq" role="img" aria-label="${r.g.length} guesses">${[0,1,2,3,4].map(i=>`<i class="${i<r.g.length?heat(r.k[i]):'n'}"></i>`).join('')}</div>${versus(r)}<button class="w red" id="share">Send it to a friend</button>${back?'<button class="w" id="now">Back to today</button>':old?`<button class="w" id="old">Find him on day ${old}</button>`:''}<p class="small">${st>1?`You've found him ${st} days in a row. `:''}${back?'':`He'll get kicked out again in ${until()}.`}</p><h2>What happened in there</h2><ol>${T.t.map(t=>`<li><q>${esc(t[0])}</q>${esc(t[1])} <a href="${t[2]}" target="_blank" rel="noopener">Source</a></li>`).join('')}</ol>`;
+  $('card').innerHTML=`<div id="big"><b>${score(r)}</b><span>${esc(nameOf(T.at)[0].toUpperCase()+nameOf(T.at).slice(1))}<small>${r.end===1?'':'A stranger had to tell him. '}“${esc(T.out)}”</small></span></div><div class="sq" role="img" aria-label="${r.g.length} guesses">${[0,1,2,3,4].map(i=>`<i class="${i<r.g.length?heat(r.k[i]):'n'}"></i>`).join('')}</div>${versus(r)}<button class="w red" id="share">Send it to a friend</button>${back?'<button class="w" id="now">Back to today</button>':old?`<button class="w" id="old">Find him on day ${old}</button>`:''}<p class="small">${st>1?`You've found him ${st} days in a row. `:''}${back?'':`He'll get kicked out again in ${until()}.`}</p><h2>What happened in there</h2><ol>${T.t.map(t=>`<li><q>${esc(t[0])}</q>${esc(t[1])} <a href="${t[2]}" target="_blank" rel="noopener">Source</a></li>`).join('')}</ol>`;
   mode('end');{const l=PLACE[T.at];VT=null;V=clampV({x:l.mid[0],y:l.mid[1],z:fitZ()*3.2})}$('card').scrollTop=0;sfx('kick');live($('big').innerText);$('share').onclick=share;if(back)$('now').onclick=()=>visit(today());else if(old)$('old').onclick=()=>{hit('old-day');visit(old)};$('share').focus({preventScroll:true});
 }
 function text(){const r=rec();return`Kicked Out #${DAY}\n${score(r)} ${r.g.map((_,i)=>({g:'\u{1F7E9}',y:'\u{1F7E8}',r:'\u{1F7E5}'})[heat(r.k[i])]).join('')}${SITE?`\n${SITE}#f${DAY}-${r.g.map(x=>hide(x,DAY)).join('')}-${r.end}`:''}`}
